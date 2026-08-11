@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Library 4.0 · AI Librarian</title>
+<style>
+:root{--bg:#100d0b;--panel:#211914;--panel2:#2d2119;--ink:#f1e5d4;--muted:#b9a794;--wood:#563a29;--wood2:#78533a;--gold:#c9a66a;--line:#725b47}
+*{box-sizing:border-box}.hidden{display:none!important}body{margin:0;background:radial-gradient(circle at 15% 0,#3a2920,transparent 34%),linear-gradient(135deg,#100d0b,#241914 55%,#100c0a);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;min-height:100vh}
+header{padding:26px 5vw 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;align-items:end}
+h1{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:clamp(28px,4vw,48px);letter-spacing:1.5px}.sub{color:var(--muted);margin-top:6px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}button,.fileBtn{background:#2b2019;color:var(--ink);border:1px solid #866b52;padding:10px 13px;border-radius:8px;font:inherit;cursor:pointer}button:hover,.fileBtn:hover{background:#3b2a20}.fileBtn input{display:none}
+main{padding:25px 5vw 70px}.top{max-width:1200px;margin:auto}
+.search{position:relative}.hidden{display:none!important}.search input{width:100%;padding:15px 18px;border-radius:10px;border:1px solid #866b52;background:#18120f;color:white;font-family:"Segoe UI",Arial,sans-serif;font-size:18px;font-weight:400;letter-spacing:normal;line-height:1.35;outline:none}.search input::placeholder{color:#a99a8c;opacity:1}.search input:focus{border-color:#b79265;box-shadow:0 0 0 2px #b7926522}
+.searchHint{color:var(--muted);font-size:13px;margin-top:7px}
+.results{position:absolute;left:0;right:0;top:58px;background:#191310;border:1px solid #80654d;border-radius:10px;z-index:50;box-shadow:0 20px 40px #000c;overflow:hidden;max-height:560px;overflow-y:auto}.result{display:flex;gap:14px;padding:12px;border-bottom:1px solid #3d3027;cursor:pointer}.result:hover{background:#2b2019}.result img{width:55px;height:76px;object-fit:cover;background:#3a2b22;border-radius:3px}.rtitle{font-weight:700}.rauthor,.rmeta{font-size:13px;color:var(--muted);margin-top:4px}
+.sourceBar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0;color:var(--muted);font-size:13px}.sourceBar button{padding:7px 10px;font-size:13px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.pill{padding:8px 12px;border:1px solid #58483b;border-radius:99px;background:#1d1612}
+.shelf{max-width:1200px;margin:28px auto 44px;background:linear-gradient(#3b281d,#271912);border:12px solid var(--wood);padding:23px 22px 34px;box-shadow:0 18px 40px #0009,inset 0 0 30px #120a07;position:relative}.shelf:after{content:"";position:absolute;left:-12px;right:-12px;bottom:-17px;height:17px;background:var(--wood2);box-shadow:0 7px 14px #0009}
+.rowlabel{font-size:13px;color:#bba58e;letter-spacing:1px;margin-bottom:12px}
+.books{display:flex;align-items:flex-end;justify-content:flex-start;flex-wrap:wrap;gap:12px;row-gap:25px;min-height:170px;border-bottom:15px solid var(--wood2);padding:0 8px 15px;overflow:visible}
+.shelf.drag-over .books{background:rgba(201,166,106,0.07);border-radius:6px;}
+.book{width:98px;height:148px;flex:0 0 98px;position:relative;border-radius:3px 6px 6px 3px;box-shadow:6px 8px 12px #0009;cursor:grab;transition:.2s;overflow:visible;font-family:"Segoe UI",Arial,sans-serif}.book:active{cursor:grabbing}.book:hover{transform:translateY(-13px);z-index:10}.book img{width:100%;height:100%;object-fit:cover;border-radius:3px 6px 6px 3px}.placeholder{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;background:linear-gradient(145deg,#77553e,#302019);border-radius:3px 6px 6px 3px;font-size:13px}.tip{position:absolute;left:50%;bottom:calc(100% + 13px);transform:translate(-50%,5px);opacity:0;pointer-events:none;width:240px;padding:12px;background:#17120f;border:1px solid #987957;border-radius:9px;box-shadow:0 12px 35px #000c;transition:.15s;font-family:"Segoe UI",Arial,sans-serif;z-index:20}.book:hover .tip{opacity:1;transform:translate(-50%,0)}.tip b{display:block}.tip span{font-size:13px;color:#c6b5a2}.badge{display:inline-block;margin-top:8px;font-size:11px;border:1px solid #79614a;border-radius:99px;padding:3px 6px}.empty{text-align:center;opacity:.5;padding:42px;border:1px dashed #806852;border-radius:8px;width:100%}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:100}.modal.open{display:flex}.panel{width:min(760px,100%);max-height:90vh;overflow:auto;background:#211914;border:1px solid #80664e;border-radius:12px;padding:22px;box-shadow:0 20px 60px #000;font-family:"Segoe UI",Arial,sans-serif}.panel h2{margin-top:0;font-family:"Segoe UI",Roboto,Arial,sans-serif}.form{display:grid;gap:10px}.form input,.form textarea,.form select{display:block;width:100%;padding:11px;border:1px solid #6f5947;border-radius:7px;background:#120f0d;color:#eee;font-family:"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.4;letter-spacing:normal}.form textarea{min-height:90px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.muted{color:var(--muted);font-size:13px}.danger{border-color:#9a5f52}.coverPreview{width:90px;height:130px;object-fit:cover;border-radius:4px;display:block;margin:8px 0}.detailGrid{display:flex;gap:20px;align-items:flex-start}.detailCover{width:160px;height:230px;object-fit:cover;border-radius:5px;box-shadow:8px 12px 20px #0008}.detailInfo{flex:1}.detailInfo h2{margin-top:0}.detailInfo p{color:#cbb9a5;line-height:1.55}.detailActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.coverChoices{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:12px}.coverChoice{background:#17120f;border:1px solid #5e4b3b;border-radius:8px;padding:8px;cursor:pointer}.coverChoice:hover{border-color:var(--gold);transform:translateY(-2px)}.coverChoice img{width:100%;height:160px;object-fit:cover;border-radius:4px}.coverChoice div{font-size:11px;color:var(--muted);margin-top:6px}.aiBox{background:#18120f;border:1px solid #5e4b3b;padding:12px;border-radius:8px;margin:10px 0;line-height:1.5}.statusDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c9a66a;margin-right:7px}
+@media(max-width:650px){header{flex-direction:column;align-items:flex-start}.books{gap:8px}.book{width:68px;height:104px;flex-basis:68px}.detailGrid{flex-direction:column}.detailCover{width:130px;height:190px}}
+body, h1, h2, h3, h4, h5, h6, p, span, div, button, input, textarea, select { font-family: "Segoe UI", Roboto, Arial, Helvetica, sans-serif !important; }
+</style>
+</head>
+<body>
+<header>
+<div><h1>My Virtual Library</h1><div class="sub">Virtual Library 4.0 · AI Librarian · Vietnam First</div></div>
+<div class="controls">
+<button onclick="manualAdd()">＋ Thêm thủ công</button><button onclick="exportLibrary()">Xuất thư viện</button>
+<label class="fileBtn">Nhập thư viện<input type="file" accept=".json" onchange="importLibrary(event)"></label>
+</div>
+</header>
+<main><div class="top">
+<div class="search">
+<input id="search" placeholder="🔎 Gõ tên sách, tác giả hoặc ISBN…" autocomplete="off">
+<div id="results" class="results hidden"></div>
+</div>
+<div class="searchHint">🇻🇳 Ưu tiên sách Việt Nam · tìm không cần dấu · nhiều nguồn · AI có thể hỗ trợ xác định sách và tìm bìa. (Có thể kéo thả sách giữa các kệ).</div>
+<div class="sourceBar"><span>Tìm trực tiếp:</span><button onclick="externalSearch('google')">🔎 Google Books</button><button onclick="externalSearch('nlv')">🇻🇳 Thư viện Quốc gia</button><button onclick="externalSearch('fahasa')">📚 Fahasa</button></div>
+<div class="stats"><div class="pill">📚 <b id="count">0</b> cuốn</div><div class="pill">🏛️ <b id="level">Kệ I</b></div><div class="pill">📖 <b id="pdfs">0</b> PDF</div></div>
+<div id="library"></div>
+</div></main>
+<div class="modal" id="modal"><div class="panel" id="panel"></div></div>
+
+<script>
+const KEY="virtual-library-v4";
+let books=JSON.parse(localStorage.getItem(KEY)||"[]"), timer=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[“”‘’"'`.,:;!?()[\]{}]/g," ").replace(/\s+/g," ").trim();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(books));render()}catch(e){alert("Trình duyệt không còn đủ bộ nhớ cho dữ liệu hiện tại. Hãy xuất backup và cân nhắc lưu PDF bằng link web.")}}
+function level(n){return n<=0?"Kệ 1":`Thư viện · ${n} cuốn`}
+
+let shelves=JSON.parse(localStorage.getItem("virtual-library-v4-shelves")||"null");
+if(!Array.isArray(shelves)||!shelves.length)shelves=[{id:"shelf-1",name:"Kệ 1"}];
+function saveShelves(){localStorage.setItem("virtual-library-v4-shelves",JSON.stringify(shelves))}
+function shelfById(id){return shelves.find(x=>String(x.id)===String(id))||shelves[0]}
+function openModal(c){document.getElementById("panel").innerHTML=c;document.getElementById("modal").classList.add("open")}
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+function score(q,b){
+ const a=norm(q),t=norm(b.title),au=norm(b.author),isbn=norm(b.isbn);
+ let s=0;if(t===a)s+=300;if(t.includes(a))s+=180;if(a.includes(t)&&t.length>4)s+=90;
+ const words=a.split(" ").filter(x=>x.length>1);s+=words.filter(w=>t.includes(w)).length*15;
+ if(au&&a.includes(au))s+=35;if(isbn&&a===isbn)s+=400;if(b.language==="vi")s+=20;return s;
+}
+
+async function searchBooks(q){
+ const raw=q.trim(), box=document.getElementById("results");
+ if(raw.length<2){box.classList.add("hidden");return}
+ box.classList.remove("hidden");box.innerHTML='<div class="result"><div>🔎</div><div><b>Thủ thư đang tìm…</b><div class="rmeta">Đang đối chiếu Google Books và Open Library.</div></div></div>';
+ const results=[],seen=new Set(), add=b=>{if(!b.title)return;const k=norm(b.title)+"|"+norm(b.author)+"|"+(b.isbn||"");if(seen.has(k))return;seen.add(k);b._score=score(raw,b);results.push(b)};
+ try{
+  const terms=[raw,raw.replace(/[“”‘’"'`]/g,""),raw.split(/\s+/).slice(0,8).join(" ")];
+  const [gs,os]=await Promise.all([
+   Promise.all([...new Set(terms)].map(t=>fetch("https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(t)+"&maxResults=40&printType=books&orderBy=relevance").then(r=>r.json()).catch(()=>({items:[]})))),
+   Promise.all([...new Set(terms)].map(t=>fetch("https://openlibrary.org/search.json?title="+encodeURIComponent(t)+"&limit=40&fields=key,title,author_name,first_publish_year,cover_i,isbn,language").then(r=>r.json()).catch(()=>({docs:[]}))))
+  ]);
+  for(const data of gs)for(const it of(data.items||[])){const v=it.volumeInfo||{};add({title:v.title||"",author:(v.authors||["Chưa rõ tác giả"])[0],year:v.publishedDate?.slice(0,4)||"",cover:(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||"").replace(/^http:/,"https:"),isbn:((v.industryIdentifiers||[]).find(x=>x.type==="ISBN_13")||(v.industryIdentifiers||[])[0]||{}).identifier||"",language:v.language||"",source:"Google Books"})}
+  for(const data of os)for(const d of(data.docs||[]))add({title:d.title||"",author:(d.author_name||["Chưa rõ tác giả"])[0],year:d.first_publish_year||"",cover:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`:"",isbn:(d.isbn||[])[0]||"",language:Array.isArray(d.language)?d.language[0]:"",source:"Open Library"});
+  results.sort((a,b)=>b._score-a._score);
+  if(!results.length){box.innerHTML='<div class="result"><div>Không tìm thấy tự động.</div><div class="rmeta">Em có thể tìm trực tiếp ở nguồn bên dưới hoặc dùng Thêm thủ công.</div></div>';return}
+  box.innerHTML=results.slice(0,12).map(b=>`<div class="result" data-book='${esc(JSON.stringify(b))}'>${b.cover?`<img src="${esc(b.cover)}">`:`<div style="width:55px;height:76px;background:#3a2b22"></div>`}<div><div class="rtitle">${esc(b.title)}</div><div class="rauthor">${esc(b.author)}</div><div class="rmeta">${esc(b.year||"—")} · ${esc(b.source)}${b.language==="vi"?" · 🇻🇳":""}</div></div></div>`).join("");
+  box.querySelectorAll("[data-book]").forEach(el=>el.onclick=()=>selectResult(JSON.parse(el.dataset.book)));
+ }catch(e){box.innerHTML='<div class="result">Không thể kết nối nguồn tự động. Hãy thử nút tìm trực tiếp.</div>'}
+}
+
+document.getElementById("search").addEventListener("input",e=>{clearTimeout(timer);timer=setTimeout(()=>searchBooks(e.target.value),350)});
+
+function selectResult(b){document.getElementById("results").classList.add("hidden");document.getElementById("search").value="";openAddModal(b)}
+function openAddModal(b){
+ openModal(`<h2>Thêm vào thư viện</h2><div class="form">${b.cover?`<img class="coverPreview" src="${esc(b.cover)}">`:"<div class='aiBox'>🖼️ Chưa có bìa từ nguồn này. Sau khi thêm, em có thể dùng <b>Tìm bìa</b>.</div>"}
+ <input id="mTitle" value="${esc(b.title||"")}" placeholder="Tên sách"><input id="mAuthor" value="${esc(b.author||"")}" placeholder="Tác giả"><input id="mPublisher" value="${esc(b.publisher||"")}" placeholder="Nhà xuất bản (tuỳ chọn)"><input id="mYear" value="${esc(b.year||"")}" placeholder="Năm xuất bản"><input id="mISBN" value="${esc(b.isbn||"")}" placeholder="ISBN (tuỳ chọn)"><input id="mCover" value="${esc(b.cover||"")}" placeholder="Link bìa (tuỳ chọn)"><select id="mShelf">${shelves.map(sh=>`<option value="${esc(sh.id)}" ${String(b.shelfId||shelves[0].id)===String(sh.id)?"selected":""}>${esc(sh.name)}</option>`).join("")}</select>
+ <div style="display:flex;gap:10px"><label class="muted" style="flex:1">File PDF (tải lên)<input id="mPDF" type="file" accept="application/pdf" style="display:block;margin-top:6px"></label><div style="flex:1"><label class="muted">Hoặc dùng Link web PDF</label><input id="mPDFLink" placeholder="Ví dụ: link Google Drive..." style="margin-top:6px"></div></div></div>
+ <div class="actions"><button onclick="closeModal()">Huỷ</button><button onclick='finishAdd()'>＋ Đặt lên kệ</button></div>`);
+}
+function manualAdd(){openModal(`<h2>Thêm sách thủ công</h2><div class="form"><input id="mTitle" placeholder="Tên sách"><input id="mAuthor" placeholder="Tác giả"><input id="mPublisher" placeholder="Nhà xuất bản"><input id="mYear" placeholder="Năm xuất bản"><input id="mISBN" placeholder="ISBN"><input id="mCover" placeholder="Link ảnh bìa (tuỳ chọn)"><select id="mShelf">${shelves.map(sh=>`<option value="${esc(sh.id)}">${esc(sh.name)}</option>`).join("")}</select>
+ <div style="display:flex;gap:10px"><label class="muted" style="flex:1">File PDF (tải lên)<input id="mPDF" type="file" accept="application/pdf" style="display:block;margin-top:6px"></label><div style="flex:1"><label class="muted">Hoặc dùng Link web PDF</label><input id="mPDFLink" placeholder="Ví dụ: link Google Drive..." style="margin-top:6px"></div></div></div>
+ <div class="actions"><button onclick="closeModal()">Huỷ</button><button onclick="finishAdd()">＋ Đặt lên kệ</button></div>`)}
+async function finishAdd(){
+ const title=document.getElementById("mTitle").value.trim();if(!title){alert("Cần có tên sách.");return}
+ const file=document.getElementById("mPDF").files[0];let pdf=null;if(file)pdf={name:file.name,data:await fileToDataURL(file)};
+ const pdfLink=document.getElementById("mPDFLink")?.value.trim()||"";
+ books.push({id:Date.now()+Math.random(),title,author:document.getElementById("mAuthor").value.trim()||"Chưa rõ tác giả",publisher:document.getElementById("mPublisher")?.value.trim()||"",year:document.getElementById("mYear").value.trim(),isbn:document.getElementById("mISBN").value.trim(),cover:document.getElementById("mCover")?.value.trim()||"",shelfId:document.getElementById("mShelf")?.value||shelves[0].id,pdf,pdfLink});closeModal();save();
+}
+function fileToDataURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+
+function render(){
+ const total=books.length;
+ document.getElementById("count").textContent=total;
+ document.getElementById("level").textContent=total?level(total):"Kệ 1";
+ document.getElementById("pdfs").textContent=books.filter(b=>b.pdf||b.pdfLink).length;
+ books.forEach(b=>{if(!b.shelfId)b.shelfId=shelves[0].id});
+ const lib=document.getElementById("library");lib.innerHTML="";
+ shelves.forEach((sh,idx)=>{
+  const arr=books.filter(b=>String(b.shelfId)===String(sh.id));
+  const shelf=document.createElement("section");
+  shelf.className="shelf";
+  shelf.dataset.shelfId=sh.id;
+  
+  // Thêm sự kiện kéo thả cho từng kệ
+  shelf.ondragover = e => { e.preventDefault(); shelf.classList.add("drag-over"); };
+  shelf.ondragleave = e => { shelf.classList.remove("drag-over"); };
+  shelf.ondrop = e => {
+    e.preventDefault();
+    shelf.classList.remove("drag-over");
+    const bookId = e.dataTransfer.getData("text/plain");
+    const b = books.find(x => String(x.id) === String(bookId));
+    if(b){
+      b.shelfId = sh.id;
+      save();
+    }
+  };
+
+  shelf.innerHTML=`<div class="rowlabel">${esc(sh.name)} (${arr.length} cuốn) <button style="float:right;padding:5px 9px;font-size:12px" onclick="renameShelf('${sh.id}')">✏️ Đổi tên</button></div><div class="books"></div>`;
+  const row=shelf.querySelector(".books");
+  if(!arr.length) row.innerHTML='<div class="empty">Kệ này đang trống… Hãy kéo thả sách vào đây hoặc thêm mới.</div>';
+  arr.forEach(b=>{
+   const el=document.createElement("div");el.className="book";
+   el.draggable = true;
+   el.ondragstart = e => { e.dataTransfer.setData("text/plain", b.id); };
+
+   el.innerHTML=b.cover
+    ?`<img src="${esc(b.cover)}" alt="" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')"><div class="placeholder hidden">${esc(b.title)}</div>`
+    :`<div class="placeholder">${esc(b.title)}</div>`;
+   el.innerHTML+=`<div class="tip"><b>${esc(b.title)}</b><span>${esc(b.author)}${b.year?" · "+esc(b.year):""}</span>${b.pdf||b.pdfLink?'<div class="badge">📖 Có PDF</div>':""}</div>`;
+   el.onclick=()=>showBook(b.id);row.appendChild(el);
+  });
+  lib.appendChild(shelf);
+ });
+ const add=document.createElement("div");add.style.cssText="display:flex;gap:8px;justify-content:center;margin:14px 0 0";
+ add.innerHTML=`<button onclick="addShelf()">＋ Thêm kệ</button>`;
+ lib.appendChild(add);
+ saveShelves();
+}
+function addShelf(){
+ const name=prompt("Tên kệ mới:",`Kệ ${shelves.length+1}`);
+ if(!name?.trim())return;
+ shelves.push({id:"shelf-"+Date.now(),name:name.trim()});
+ saveShelves();render();
+}
+function renameShelf(id){
+ const sh=shelfById(id); if(!sh)return;
+ const name=prompt("Đổi tên kệ:",sh.name);
+ if(!name?.trim())return;
+ sh.name=name.trim();saveShelves();render();
+}
+function showBook(id){
+ const b=books.find(x=>String(x.id)===String(id));
+ if(!b) return;
+ openModal(`<div class="detailGrid">${b.cover?`<img class="detailCover" src="${esc(b.cover)}">`:`<div class="detailCover placeholder">${esc(b.title)}</div>`}<div class="detailInfo"><h2>${esc(b.title)}</h2><div class="muted">${esc(b.author)}${b.publisher?" · "+esc(b.publisher):""}${b.year?" · "+esc(b.year):""}</div>${b.isbn?`<p>ISBN: ${esc(b.isbn)}</p>`:""}<p>📚 Kệ: ${esc(shelfById(b.shelfId).name)}</p>${b.pdf||b.pdfLink?`<p style="color:#c9a66a">📖 Đã đính kèm tệp/link PDF</p>`:""}<div class="detailActions">${b.pdf||b.pdfLink?`<button onclick="openPDF('${b.id}')">📖 Mở PDF</button><button class="danger" onclick="removePDFFromFile('${b.id}')">🗑️ Xoá tệp PDF</button>`:""}<button onclick="editBook('${b.id}')">✏️ Sửa / Thêm PDF</button><button onclick="findCovers('${b.id}')">🖼️ Tìm bìa</button><button class="danger" onclick="deleteBook('${b.id}')">🗑️ Xoá sách</button></div></div></div>`)
+}
+
+function removePDFFromFile(id){
+ const b=books.find(x=>String(x.id)===String(id));
+ if(!b)return;
+ if(confirm("Bạn có chắc muốn gỡ bỏ tệp/link PDF khỏi cuốn sách này không?")){
+   b.pdf = null;
+   b.pdfLink = "";
+   save();
+   showBook(id);
+ }
+}
+
+function editBook(id){
+ const b=books.find(x=>String(x.id)===String(id)); if(!b)return;
+ openModal(`<h2>Chỉnh sửa sách</h2><div class="form">
+ <input id="mTitle" value="${esc(b.title)}" placeholder="Tên sách">
+ <input id="mAuthor" value="${esc(b.author)}" placeholder="Tác giả">
+ <input id="mPublisher" value="${esc(b.publisher||"")}" placeholder="Nhà xuất bản">
+ <input id="mYear" value="${esc(b.year||"")}" placeholder="Năm xuất bản">
+ <input id="mISBN" value="${esc(b.isbn||"")}" placeholder="ISBN">
+ <input id="mCover" value="${esc(b.cover||"")}" placeholder="Link ảnh bìa"><select id="mShelf">${shelves.map(sh=>`<option value="${esc(sh.id)}" ${String(b.shelfId||shelves[0].id)===String(sh.id)?"selected":""}>${esc(sh.name)}</option>`).join("")}</select>
+ <div style="display:flex;gap:10px"><label class="muted" style="flex:1">Cập nhật File PDF<input id="mPDF" type="file" accept="application/pdf" style="display:block;margin-top:6px"></label><div style="flex:1"><label class="muted">Hoặc Link web PDF</label><input id="mPDFLink" value="${esc(b.pdfLink||"")}" placeholder="Ví dụ: link Drive..." style="margin-top:6px"></div></div>
+ </div><div class="actions"><button onclick="closeModal()">Huỷ</button><button onclick="saveEdit('${b.id}')">Lưu thay đổi</button></div>`);
+}
+async function saveEdit(id){
+ const b=books.find(x=>String(x.id)===String(id));if(!b)return;
+ b.title=document.getElementById("mTitle").value.trim()||b.title;
+ b.author=document.getElementById("mAuthor").value.trim()||"Chưa rõ tác giả";
+ b.publisher=document.getElementById("mPublisher").value.trim();
+ b.year=document.getElementById("mYear").value.trim();
+ b.isbn=document.getElementById("mISBN").value.trim();
+ b.cover=document.getElementById("mCover").value.trim();
+ b.shelfId=document.getElementById("mShelf")?.value||b.shelfId||shelves[0].id;
+ b.pdfLink=document.getElementById("mPDFLink")?.value.trim()||"";
+ const file=document.getElementById("mPDF").files[0];
+ if(file) b.pdf={name:file.name,data:await fileToDataURL(file)};
+ save();showBook(id);
+}
+
+function openPDF(id){
+ const b = books.find(x => String(x.id) === String(id));
+ if(!b){
+   alert("Không tìm thấy dữ liệu cuốn sách này!");
+   return;
+ }
+
+ if(b.pdfLink){
+   let link = b.pdfLink.trim();
+   if(!link.startsWith('http://') && !link.startsWith('https://')){
+     link = 'https://' + link;
+   }
+   const a = document.createElement('a');
+   a.href = link;
+   a.target = '_blank';
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+   return;
+ }
+
+ if(b.pdf && b.pdf.data){
+   try {
+     const byteString = atob(b.pdf.data.split(',')[1]);
+     const ab = new ArrayBuffer(byteString.length);
+     const ia = new Uint8Array(ab);
+     for (let i = 0; i < byteString.length; i++) {
+         ia[i] = byteString.charCodeAt(i);
+     }
+     const blob = new Blob([ab], { type: 'application/pdf' });
+     const blobUrl = URL.createObjectURL(blob);
+     
+     const viewer = document.createElement('div');
+     viewer.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:#000;z-index:9999;display:flex;flex-direction:column;';
+     viewer.innerHTML = `
+       <div style="padding:12px 20px;background:#211914;color:#fff;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #725b47;">
+         <span style="font-weight:bold;font-family:Arial;font-size:16px;">📖 ${esc(b.title)}</span>
+         <button onclick="this.parentElement.parentElement.remove()" style="background:#9a5f52;color:#fff;border:none;padding:8px 15px;border-radius:6px;cursor:pointer;font-weight:bold;">Đóng sách</button>
+       </div>
+       <iframe src="${blobUrl}" style="flex:1;border:none;width:100%;height:100%;background:#ececec;"></iframe>
+     `;
+     document.body.appendChild(viewer);
+   } catch(e) {
+     alert("Lỗi: Không thể mở file! File PDF có dung lượng lớn làm quá tải bộ nhớ web. Hãy dùng ô 'Link web PDF' thay thế.");
+   }
+   return;
+ }
+
+ alert("Sách này hiện chưa có file PDF hoặc Link web PDF nào được thiết lập!");
+}
+
+function deleteBook(id){
+ const b=books.find(x=>String(x.id)===String(id));
+ if(!b)return;
+ if(!confirm(`Xoá "${b.title}" khỏi thư viện?`))return;
+ books=books.filter(x=>String(x.id)!==String(id));
+ save();
+ closeModal();
+}
+
+async function findCovers(id){
+ const b=books.find(x=>String(x.id)===String(id)); if(!b)return;
+ document.getElementById("panel").innerHTML=
+   `<h2>🖼️ Tìm bìa</h2>
+    <div class="aiBox"><span class="statusDot"></span>
+    Đang tìm bìa cho <b>${esc(b.title)}</b>${b.author?` — ${esc(b.author)}`:""}…</div>
+    <div id="coverResults" class="coverChoices"></div>`;
+ const box=document.getElementById("coverResults");
+ const candidates=[], seen=new Set();
+ const add=u=>{if(u&&!seen.has(u)){seen.add(u);candidates.push(u)}};
+
+ if(b.isbn){
+   const isbn=encodeURIComponent(b.isbn.replace(/[^0-9Xx]/g,""));
+   add(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`);
+   add(`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg`);
+ }
+ const searchTerms=[b.title+(b.author?" "+b.author:""),b.title];
+ try{
+   const responses=await Promise.all(searchTerms.map(t=>
+     fetch("https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(t)+"&maxResults=40&printType=books")
+       .then(r=>r.json()).catch(()=>({items:[]}))));
+   for(const data of responses){
+     for(const it of (data.items||[])){
+       const v=it.volumeInfo||{}, imgs=v.imageLinks||{};
+       add((imgs.extraLarge||imgs.large||imgs.medium||imgs.thumbnail||imgs.smallThumbnail||"").replace(/^http:/,"https:"));
+       const ids=v.industryIdentifiers||[];
+       for(const x of ids) if(x.identifier){
+         add(`https://covers.openlibrary.org/b/isbn/${encodeURIComponent(x.identifier)}-L.jpg`);
+       }
+     }
+   }
+ }catch(e){}
+
+ try{
+   const q=encodeURIComponent(b.isbn?`isbn:${b.isbn}`:`intitle:${b.title}`);
+   const data=await fetch("https://www.googleapis.com/books/v1/volumes?q="+q+"&maxResults=10").then(r=>r.json()).catch(()=>({items:[]}));
+   for(const it of (data.items||[])){
+     const v=it.volumeInfo||{};
+     add(`https://books.google.com/books/content?id=${encodeURIComponent(it.id)}&printsec=frontcover&img=1&zoom=2&source=gbs_api`);
+     const img=v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail;
+     if(img)add(img.replace(/^http:/,"https:"));
+   }
+ }catch(e){}
+
+ if(!candidates.length){
+   box.innerHTML=`<div class="aiBox">Không lấy được ảnh tự động từ nguồn hiện có.<br>Em có thể thêm bìa bằng <b>link ảnh</b> trong phần chỉnh sửa sách.</div>`;
+   return;
+ }
+
+ box.innerHTML=candidates.slice(0,18).map((u,i)=>
+   `<div class="coverChoice" data-cover="${esc(u)}">
+      <img src="${esc(u)}" alt="Bìa ${i+1}" onerror="this.parentElement.remove()">
+      <div>Chọn bìa này</div>
+    </div>`).join("");
+
+ box.querySelectorAll(".coverChoice").forEach(el=>{
+   el.onclick=()=>{
+     b.cover=el.dataset.cover;
+     save();
+     showBook(id);
+   };
+ });
+}
+
+function externalSearch(source){const q=document.getElementById("search").value.trim();if(!q){alert("Gõ tên sách trước nhé.");return}let u;if(source==="google")u="https://www.google.com/search?tbm=bks&q="+encodeURIComponent(q);else if(source==="fahasa")u="https://www.google.com/search?q=site%3Afahasa.com+"+encodeURIComponent(q);else u="https://opac.nlv.gov.vn/?query="+encodeURIComponent(q);window.open(u,"_blank","noopener")}
+
+function exportLibrary(){const blob=new Blob([JSON.stringify({version:4.1,books,shelves})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="virtual-library-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function importLibrary(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(Array.isArray(d)){books=d}
+   else if(d&&Array.isArray(d.books)){books=d.books;if(Array.isArray(d.shelves)&&d.shelves.length)shelves=d.shelves}
+   else throw 0;
+   books.forEach(b=>{if(!b.shelfId)b.shelfId=shelves[0].id});
+   saveShelves();save();alert("Đã nhập thư viện.");
+  }catch{alert("File backup không hợp lệ.")}
+ };
+ r.readAsText(f)
+}
+books.forEach(b=>{if(!b.shelfId)b.shelfId=shelves[0].id});saveShelves();render();
+</script>
+</body>
+</html>
